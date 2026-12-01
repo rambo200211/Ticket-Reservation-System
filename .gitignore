@@ -31,3 +31,15 @@ build/
 
 ### VS Code ###
 .vscode/
+target/
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
+*.log
+.idea/
+.vscode/
+ngrok.yml
+ngrok.yaml
+*.zip

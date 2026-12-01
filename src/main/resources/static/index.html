@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TicketHub</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+<div id="app">
+    <header class="topbar">
+        <button class="brand" id="brandButton">TicketHub</button>
+        <div class="topbar-actions">
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">Dark mode</button>
+            <div id="accountArea"></div>
+        </div>
+    </header>
+
+    <main>
+        <section id="loginView" class="view">
+            <div class="login-card">
+                <h1>Welcome to TicketHub</h1>
+                <p>Sign in to manage events and reservations.</p>
+                <div id="loginOptions">
+                    <div class="demo-buttons">
+                        <button type="button" data-demo="admin">Admin</button>
+                        <button type="button" data-demo="organizer">Organizer</button>
+                        <button type="button" data-demo="customer">Customer</button>
+                    </div>
+                    <form id="loginForm">
+                        <label>Username
+                            <input id="loginUsername" required autocomplete="username">
+                        </label>
+                        <label>Password
+                            <input id="loginPassword" type="password" required autocomplete="current-password">
+                        </label>
+                        <button class="primary" type="submit">Login</button>
+                    </form>
+                    <p class="switch-text">No account?
+                        <button class="link-button" id="showRegister" type="button">Register</button>
+                    </p>
+                </div>
+                <form id="registerForm" class="hidden">
+                    <label>Username
+                        <input id="registerUsername" required>
+                    </label>
+                    <label>Full name
+                        <input id="registerFullName" required>
+                    </label>
+                    <label>Password
+                        <input id="registerPassword" type="password" minlength="6" required>
+                    </label>
+                    <button class="primary" type="submit">Register</button>
+                    <p class="switch-text">Already registered?
+                        <button class="link-button" id="showLogin" type="button">Login</button>
+                    </p>
+                </form>
+                <p id="loginMessage" class="message"></p>
+            </div>
+        </section>
+
+        <section id="mainView" class="view hidden">
+            <nav class="tabs">
+                <button data-tab="events" class="active">Events</button>
+                <button data-tab="reservations">Reservations</button>
+                <button data-tab="admin" id="adminTab" class="hidden">Admin</button>
+                <button data-tab="token">JWT Inspector</button>
+            </nav>
+            <div id="eventsPanel" class="panel"></div>
+            <div id="reservationsPanel" class="panel hidden"></div>
+            <div id="adminPanel" class="panel hidden"></div>
+            <div id="tokenPanel" class="panel hidden"></div>
+        </section>
+    </main>
+</div>
+<div id="modal" class="modal hidden"></div>
+<div id="toastRegion" class="toast-region" aria-live="polite"></div>
+<script src="/assets/app.js"></script>
+</body>
+</html>

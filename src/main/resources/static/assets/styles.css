@@ -1,0 +1,99 @@
+:root {
+    color-scheme: light;
+    --purple: #5b47d6;
+    --purple-dark: #37259a;
+    --bg: #f4f5f9;
+    --card: #ffffff;
+    --text: #20242c;
+    --muted: #707785;
+    --border: #e2e5ec;
+    --soft: #e7e8ef;
+    --danger: #b42318;
+    --success: #16794b;
+    --shadow: 0 8px 24px rgba(30, 35, 90, .09);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #151722;
+    --card: #202331;
+    --text: #f1f2f7;
+    --muted: #a7adbd;
+    --border: #383d4d;
+    --soft: #303547;
+    --danger: #ff746d;
+    --success: #62d6a0;
+    --shadow: 0 8px 24px rgba(0, 0, 0, .24);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); transition: background .2s, color .2s; }
+.hidden { display: none !important; }
+.topbar { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; background: linear-gradient(90deg, #26205d, #5b47d6); color: white; }
+.brand { border: 0; background: transparent; color: white; font-size: 22px; font-weight: 700; cursor: pointer; }
+.topbar-actions, #accountArea { display: flex; align-items: center; gap: 16px; }
+.topbar button { color: white; }
+.theme-toggle { border: 1px solid rgba(255,255,255,.55); border-radius: 20px; padding: 7px 12px; background: transparent; }
+main { max-width: 1100px; margin: 0 auto; }
+.login-card { width: min(420px, calc(100% - 32px)); margin: 48px auto; padding: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); text-align: center; }
+label { display: block; margin: 12px 0; text-align: left; }
+input, select, textarea { width: 100%; margin-top: 6px; padding: 11px; border: 1px solid var(--border); border-radius: 7px; background: var(--card); color: var(--text); font: inherit; }
+input:focus, select:focus, textarea:focus { outline: 2px solid rgba(91,71,214,.34); border-color: var(--purple); }
+button { cursor: pointer; font: inherit; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+.primary { width: 100%; margin-top: 8px; padding: 11px; border: 0; border-radius: 7px; background: var(--purple); color: white; font-weight: 700; }
+.primary.compact { width: auto; min-width: 120px; margin: 0; padding: 9px 14px; }
+.demo-buttons { display: flex; gap: 8px; }
+.demo-buttons button { flex: 1; padding: 9px 4px; border: 1px solid var(--border); border-radius: 20px; background: var(--card); color: var(--text); }
+.link-button { border: 0; background: transparent; color: var(--purple); font-weight: 700; }
+.message { min-height: 20px; color: var(--danger); }
+.tabs { display: flex; gap: 8px; padding: 18px 12px 8px; }
+.tabs button { border: 0; border-radius: 20px; background: var(--soft); color: var(--text); padding: 9px 16px; white-space: nowrap; }
+.tabs button.active { background: var(--purple); color: white; }
+.panel { padding: 12px; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+.toolbar input, .toolbar select { flex: 1; margin: 0; }
+.toolbar button, .card-actions button, .action-button { border: 0; border-radius: 7px; background: var(--purple); color: white; padding: 9px 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+.card h3 { margin-top: 0; }
+.card > strong { display: block; font-size: 1.7rem; margin-top: 8px; }
+.muted { color: var(--muted); }
+.meter { height: 7px; background: var(--soft); border-radius: 10px; overflow: hidden; }
+.meter span { display: block; height: 100%; background: #22a06b; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.card-actions .danger, .danger { background: var(--danger); color: white; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 12px; }
+.section-heading h2 { margin: 0; }
+.admin-filter { max-width: 680px; }
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+th { color: var(--muted); font-size: .88rem; font-weight: 600; }
+tbody tr:last-child td { border-bottom: 0; }
+.table-actions { white-space: nowrap; }
+.role-badge { display: inline-block; border-radius: 20px; padding: 4px 9px; background: var(--soft); font-size: .8rem; }
+.modal { position: fixed; inset: 0; z-index: 4; background: rgba(20,20,35,.62); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+.modal-card { width: min(520px, 100%); max-height: 90vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+.modal-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 16px; }
+.modal-actions > button:not(.primary) { border: 1px solid var(--border); border-radius: 7px; padding: 9px 14px; background: var(--card); color: var(--text); }
+.token-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.token-summary .card { display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
+.token-payload { resize: vertical; font-family: Consolas, monospace; font-size: .84rem; overflow-wrap: anywhere; }
+.text-danger { color: var(--danger); }
+.text-success { color: var(--success); }
+.loading, .empty-state { padding: 20px; color: var(--muted); text-align: center; }
+.toast-region { position: fixed; z-index: 6; right: 18px; bottom: 18px; display: grid; gap: 8px; width: min(380px, calc(100% - 36px)); }
+.toast { padding: 13px 16px; border-radius: 9px; background: var(--card); box-shadow: var(--shadow); border-left: 4px solid var(--purple); }
+.toast-success { border-left-color: var(--success); }
+.toast-error { border-left-color: var(--danger); }
+@media (max-width: 600px) {
+    .topbar { padding: 10px 12px; align-items: flex-start; }
+    .topbar-actions { flex-direction: column; align-items: flex-end; gap: 8px; }
+    #accountArea { gap: 8px; font-size: .84rem; }
+    main { width: 100%; }
+    .tabs { overflow-x: auto; }
+    .toolbar { flex-wrap: wrap; }
+    .toolbar input, .toolbar select { flex-basis: 100%; }
+    table { display: block; overflow-x: auto; }
+    .section-heading { align-items: flex-start; }
+}
