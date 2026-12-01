@@ -31,9 +31,12 @@ public class EventController {
 
     @GetMapping
     public List<EventResponse> getAllEvents(
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String search
     ) {
-        return eventService.getAllEvents(search);
+        return eventService.getAllEvents(
+                keyword != null ? keyword : search
+        );
     }
 
     @GetMapping("/{id}")

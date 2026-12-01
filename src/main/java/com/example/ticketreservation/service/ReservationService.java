@@ -139,6 +139,70 @@ public class ReservationService {
         );
     }
 
+    public ReservationResponse updateReservation(String id, int newSeats) {
+
+        if (newSeats < 1 || newSeats > 10) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "Seats must be between 1 and 10"
+            );
+        }
+
+        AppUser user = authService.currentUser();
+
+        synchronized (eventService) {
+            Reservation reservation = reservationRepository.findById(id)
+                    .orElseThrow(() -> new ApiException(
+                            HttpStatus.NOT_FOUND,
+                            "Reservation not found"
+                    ));
+
+            if (reservation.getStatus() != ReservationStatus.CONFIRMED) {
+                throw new ApiException(
+                        HttpStatus.CONFLICT,
+                        "Only confirmed reservations can be updated"
+                );
+            }
+
+            if (user.getRole() != Role.ADMIN &&
+                    (user.getRole() != Role.CUSTOMER ||
+                            !user.getId().equals(reservation.getCustomerId()))) {
+                throw new ApiException(
+                        HttpStatus.FORBIDDEN,
+                        "You can only update your own reservations"
+                );
+            }
+
+            int oldSeats = reservation.getSeats();
+            if (oldSeats == newSeats) {
+                return toResponse(reservation);
+            }
+
+            int difference = newSeats - oldSeats;
+            if (difference > 0) {
+                eventService.takeSeats(reservation.getEventId(), difference);
+            } else {
+                eventService.releaseSeats(reservation.getEventId(), -difference);
+            }
+
+            try {
+                Event event = eventService.findEvent(reservation.getEventId());
+                reservation.setSeats(newSeats);
+                reservation.setTotalAmount(
+                        event.getTicketPrice().multiply(BigDecimal.valueOf(newSeats))
+                );
+                return toResponse(reservationRepository.save(reservation));
+            } catch (RuntimeException ex) {
+                if (difference > 0) {
+                    eventService.releaseSeats(reservation.getEventId(), difference);
+                } else {
+                    eventService.takeSeats(reservation.getEventId(), -difference);
+                }
+                throw ex;
+            }
+        }
+    }
+
     public ReservationResponse cancelReservation(String id) {
 
         AppUser user = authService.currentUser();

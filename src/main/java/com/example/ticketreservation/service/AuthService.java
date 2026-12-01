@@ -6,6 +6,9 @@ import com.example.ticketreservation.model.AppUser;
 import com.example.ticketreservation.model.Role;
 import com.example.ticketreservation.repository.UserRepository;
 import com.example.ticketreservation.security.JwtService;
+import com.example.ticketreservation.model.ReservationStatus;
+import com.example.ticketreservation.repository.ReservationRepository;
+import com.example.ticketreservation.repository.EventRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -25,6 +28,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final ReservationRepository reservationRepository;
+    private final EventRepository eventRepository;
 
     public UserResponse register(RegisterRequest request) {
 
@@ -35,10 +40,22 @@ public class AuthService {
             );
         }
 
-        return createUser(request);
+        return persistUser(request);
     }
 
     public UserResponse createUser(RegisterRequest request) {
+
+        if (currentUser().getRole() != Role.ADMIN) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "Only administrators can create users"
+            );
+        }
+
+        return persistUser(request);
+    }
+
+    private UserResponse persistUser(RegisterRequest request) {
 
         String username = request.username().trim();
 
@@ -127,6 +144,105 @@ public class AuthService {
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    public UserResponse updateUser(String id, UserUpdateRequest request) {
+
+        AppUser administrator = currentUser();
+        if (administrator.getRole() != Role.ADMIN) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "Only administrators can update users"
+            );
+        }
+
+        AppUser user = userRepository.findById(id)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+
+        if (administrator.getId().equals(user.getId())
+                && request.role() != null
+                && request.role() != Role.ADMIN) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "You cannot remove your own ADMIN role"
+            );
+        }
+
+        if (request.fullName() != null) {
+            String fullName = request.fullName().trim();
+            if (fullName.isEmpty()) {
+                throw new ApiException(
+                        HttpStatus.BAD_REQUEST,
+                        "Full name must not be blank"
+                );
+            }
+            user.setFullName(fullName);
+        }
+
+        if (request.role() != null) {
+            user.setRole(request.role());
+        }
+
+        if (request.password() != null && !request.password().isBlank()) {
+            int passwordBytes = request.password()
+                    .getBytes(StandardCharsets.UTF_8)
+                    .length;
+            if (request.password().length() < 6 || passwordBytes > 72) {
+                throw new ApiException(
+                        HttpStatus.BAD_REQUEST,
+                        "Password must be at least 6 characters and no more than 72 UTF-8 bytes"
+                );
+            }
+            user.setPassword(passwordEncoder.encode(request.password()));
+        }
+
+        return toResponse(userRepository.save(user));
+    }
+
+    public void deleteUser(String id) {
+
+        AppUser administrator = currentUser();
+        if (administrator.getRole() != Role.ADMIN) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "Only administrators can delete users"
+            );
+        }
+
+        AppUser user = userRepository.findById(id)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+
+        if (administrator.getId().equals(user.getId())) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "You cannot delete the currently logged-in admin account"
+            );
+        }
+
+        if (reservationRepository.existsByCustomerIdAndStatus(
+                user.getId(),
+                ReservationStatus.CONFIRMED
+        )) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete a user with confirmed reservations"
+            );
+        }
+
+        if (!eventRepository.findByOrganizerId(user.getId()).isEmpty()) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "Cannot delete an organizer who still owns events"
+            );
+        }
+
+        userRepository.delete(user);
     }
 
     private UserResponse toResponse(AppUser user) {

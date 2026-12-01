@@ -22,4 +22,10 @@ public interface ReservationRepository extends MongoRepository<Reservation, Stri
     boolean existsByReservationCode(String reservationCode);
 
     long countByStatus(ReservationStatus status);
+
+    boolean existsByCustomerIdAndStatus(
+            String customerId,
+            ReservationStatus status
+    );
+
 }
